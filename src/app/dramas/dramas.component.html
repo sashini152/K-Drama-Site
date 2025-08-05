@@ -1,0 +1,172 @@
+<div class="dramas-page">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-content">
+      <div class="logo">
+        <h1>🎭 K-Drama Hub</h1>
+      </div>
+      
+      <nav class="nav-menu">
+        <a routerLink="/home" class="nav-link">🏠 Home</a>
+        <a routerLink="/dramas" class="nav-link active">📺 Dramas</a>
+        <a routerLink="/watchlist" class="nav-link">❤️ Watchlist</a>
+        <a routerLink="/profile" class="nav-link">👤 Profile</a>
+        <a *ngIf="currentUser?.role === 'admin'" routerLink="/admin/users" class="nav-link">⚙️ Admin</a>
+      </nav>
+
+      <div class="user-section">
+        <div class="user-info" *ngIf="currentUser">
+          <img [src]="currentUser.avatar" [alt]="currentUser.name" class="user-avatar">
+          <span class="user-name">{{ currentUser.name }}</span>
+        </div>
+        <button (click)="logout()" class="logout-btn">🚪 Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Page Header -->
+    <div class="page-header">
+      <h2>📺 All Korean Dramas</h2>
+      <p>Discover and explore amazing Korean dramas</p>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="search-filters">
+      <div class="search-section">
+        <form [formGroup]="searchForm" class="search-form">
+          <div class="search-input-group">
+            <input
+              type="text"
+              formControlName="search"
+              placeholder="Search dramas, actors, or genres..."
+              class="search-input"
+            >
+            <button type="button" class="search-btn">🔍</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="filters-section">
+        <div class="filter-group">
+          <label for="genre-filter">Genre:</label>
+          <select 
+            id="genre-filter" 
+            [(ngModel)]="selectedGenre" 
+            (change)="onGenreChange()"
+            class="filter-select"
+          >
+            <option value="">All Genres</option>
+            <option *ngFor="let genre of genres" [value]="genre">{{ genre }}</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="status-filter">Status:</label>
+          <select 
+            id="status-filter" 
+            [(ngModel)]="selectedStatus" 
+            (change)="onStatusChange()"
+            class="filter-select"
+          >
+            <option value="">All Status</option>
+            <option *ngFor="let status of statuses" [value]="status">{{ status.charAt(0).toUpperCase() + status.slice(1) }}</option>
+          </select>
+        </div>
+
+        <button (click)="clearFilters()" class="clear-filters-btn">
+          🗑️ Clear Filters
+        </button>
+      </div>
+    </div>
+
+    <!-- Results Info -->
+    <div class="results-info">
+      <p>Showing {{ filteredDramas.length }} of {{ dramas.length }} dramas</p>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading" *ngIf="isLoading">
+      <div class="spinner"></div>
+      <p>Loading dramas...</p>
+    </div>
+
+    <!-- Dramas Grid -->
+    <div class="dramas-grid" *ngIf="!isLoading && filteredDramas.length > 0">
+      <div class="drama-card" *ngFor="let drama of filteredDramas" (click)="navigateToDrama(drama.id)">
+        <div class="drama-poster">
+          <img [src]="drama.poster" [alt]="drama.title">
+          <div class="drama-overlay">
+            <div class="drama-rating">
+              <span class="stars">★★★★★</span>
+              <span class="rating-text">{{ formatRating(drama.averageRating) }}</span>
+            </div>
+            <div class="drama-status" [class]="getStatusClass(drama.status)">
+              {{ getStatusText(drama.status) }}
+            </div>
+            <button 
+              class="watchlist-btn" 
+              (click)="addToWatchlist(drama.id); $event.stopPropagation()"
+              title="Add to Watchlist"
+            >
+              ❤️ {{ drama.watchlistCount.toLocaleString() }}
+            </button>
+          </div>
+        </div>
+        <div class="drama-info">
+          <h3 class="drama-title">{{ drama.title }}</h3>
+          <p class="drama-english-title">{{ drama.englishTitle }}</p>
+          <p class="drama-genre">{{ getGenreText(drama.genre) }}</p>
+          <div class="drama-meta">
+            <span class="drama-year">{{ drama.year }}</span>
+            <span class="drama-episodes">{{ drama.episodes }} Episodes</span>
+            <span class="drama-duration">{{ drama.duration }}</span>
+          </div>
+          <p class="drama-description">{{ drama.description.substring(0, 100) }}...</p>
+          <div class="drama-cast">
+            <strong>Cast:</strong> {{ drama.cast.slice(0, 3).join(', ') }}
+            <span *ngIf="drama.cast.length > 3">...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- No Results -->
+    <div class="no-results" *ngIf="!isLoading && filteredDramas.length === 0">
+      <div class="no-results-content">
+        <h3>🎭 No dramas found</h3>
+        <p>Try adjusting your search or filters to find what you're looking for.</p>
+        <button (click)="clearFilters()" class="clear-filters-btn">
+          Clear All Filters
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h4>🎭 K-Drama Hub</h4>
+        <p>Your ultimate destination for Korean dramas</p>
+      </div>
+      <div class="footer-section">
+        <h4>Quick Links</h4>
+        <a routerLink="/dramas">All Dramas</a>
+        <a routerLink="/watchlist">My Watchlist</a>
+        <a routerLink="/profile">Profile</a>
+      </div>
+      <div class="footer-section">
+        <h4>Genres</h4>
+        <a href="#">Romance</a>
+        <a href="#">Thriller</a>
+        <a href="#">Comedy</a>
+        <a href="#">Historical</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2024 K-Drama Hub. All rights reserved.</p>
+    </div>
+  </footer>
+</div> 

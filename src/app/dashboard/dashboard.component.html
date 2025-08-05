@@ -1,0 +1,263 @@
+<div class="kdrama-home">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-content">
+      <div class="logo">
+        <h1>🎭 K-Drama Hub</h1>
+      </div>
+      
+      <nav class="nav-menu">
+        <a routerLink="/home" class="nav-link" [class.active]="currentSection === 'home'">🏠 Home</a>
+        <a routerLink="/dramas" class="nav-link">📺 Dramas</a>
+        <a routerLink="/watchlist" class="nav-link" [class.active]="currentSection === 'watchlist'">❤️ Watchlist</a>
+        <a routerLink="/profile" class="nav-link" [class.active]="currentSection === 'profile'">👤 Profile</a>
+        <a *ngIf="currentUser?.role === 'admin'" routerLink="/admin/users" class="nav-link">⚙️ Admin</a>
+      </nav>
+
+      <div class="user-section">
+        <div class="user-info" *ngIf="currentUser">
+          <img [src]="currentUser.avatar" [alt]="currentUser.name" class="user-avatar">
+          <span class="user-name">{{ currentUser.name }}</span>
+        </div>
+        <button (click)="logout()" class="logout-btn">🚪 Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="hero-content">
+      <h2>{{ getSectionTitle() }}</h2>
+      <p>{{ getSectionDescription() }}</p>
+      <button *ngIf="currentSection === 'home'" (click)="navigateToDramas()" class="cta-button">🎬 Browse All Dramas</button>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Home Section -->
+    <div *ngIf="currentSection === 'home'">
+      <!-- Featured Dramas -->
+      <section class="section">
+        <div class="section-header">
+          <h3>⭐ Featured Dramas</h3>
+          <a routerLink="/dramas" class="view-all">View All</a>
+        </div>
+        
+        <div class="drama-grid" *ngIf="!isLoading">
+          <div class="drama-card featured" *ngFor="let drama of featuredDramas" (click)="navigateToDrama(drama.id)">
+            <div class="drama-poster">
+              <img [src]="drama.poster" [alt]="drama.title">
+              <div class="drama-overlay">
+                <div class="drama-rating">
+                  <span class="stars">★★★★★</span>
+                  <span class="rating-text">{{ formatRating(drama.averageRating) }}</span>
+                </div>
+                <div class="drama-status" [class]="getStatusClass(drama.status)">
+                  {{ getStatusText(drama.status) }}
+                </div>
+              </div>
+            </div>
+            <div class="drama-info">
+              <h4 class="drama-title">{{ drama.title }}</h4>
+              <p class="drama-english-title">{{ drama.englishTitle }}</p>
+              <p class="drama-genre">{{ getGenreText(drama.genre) }}</p>
+              <p class="drama-year">{{ drama.year }} • {{ drama.episodes }} Episodes</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="loading" *ngIf="isLoading">
+          <div class="spinner"></div>
+          <p>Loading featured dramas...</p>
+        </div>
+      </section>
+
+      <!-- Trending Now -->
+      <section class="section">
+        <div class="section-header">
+          <h3>🔥 Trending Now</h3>
+          <a routerLink="/dramas" class="view-all">View All</a>
+        </div>
+        
+        <div class="drama-grid trending" *ngIf="!isLoading">
+          <div class="drama-card trending" *ngFor="let drama of trendingDramas" (click)="navigateToDrama(drama.id)">
+            <div class="drama-poster">
+              <img [src]="drama.poster" [alt]="drama.title">
+              <div class="drama-overlay">
+                <div class="watchlist-count">
+                  <span>❤️ {{ drama.watchlistCount.toLocaleString() }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="drama-info">
+              <h4 class="drama-title">{{ drama.title }}</h4>
+              <p class="drama-genre">{{ getGenreText(drama.genre) }}</p>
+              <div class="drama-rating-small">
+                <span class="stars">★★★★★</span>
+                <span>{{ formatRating(drama.averageRating) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Latest Releases -->
+      <section class="section">
+        <div class="section-header">
+          <h3>🆕 Latest Releases</h3>
+          <a routerLink="/dramas" class="view-all">View All</a>
+        </div>
+        
+        <div class="drama-grid latest" *ngIf="!isLoading">
+          <div class="drama-card latest" *ngFor="let drama of latestDramas" (click)="navigateToDrama(drama.id)">
+            <div class="drama-poster">
+              <img [src]="drama.poster" [alt]="drama.title">
+              <div class="drama-overlay">
+                <div class="new-badge">NEW</div>
+              </div>
+            </div>
+            <div class="drama-info">
+              <h4 class="drama-title">{{ drama.title }}</h4>
+              <p class="drama-genre">{{ getGenreText(drama.genre) }}</p>
+              <p class="drama-year">{{ drama.year }}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recommended for You -->
+      <section class="section" *ngIf="recommendedDramas.length > 0">
+        <div class="section-header">
+          <h3>🎯 Recommended for You</h3>
+          <a routerLink="/dramas" class="view-all">View All</a>
+        </div>
+        
+        <div class="drama-grid recommended" *ngIf="!isLoading">
+          <div class="drama-card recommended" *ngFor="let drama of recommendedDramas" (click)="navigateToDrama(drama.id)">
+            <div class="drama-poster">
+              <img [src]="drama.poster" [alt]="drama.title">
+              <div class="drama-overlay">
+                <div class="recommended-badge">RECOMMENDED</div>
+              </div>
+            </div>
+            <div class="drama-info">
+              <h4 class="drama-title">{{ drama.title }}</h4>
+              <p class="drama-genre">{{ getGenreText(drama.genre) }}</p>
+              <div class="drama-rating-small">
+                <span class="stars">★★★★★</span>
+                <span>{{ formatRating(drama.averageRating) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Watchlist Section -->
+    <div *ngIf="currentSection === 'watchlist'">
+      <section class="section">
+        <div class="section-header">
+          <h3>❤️ My Watchlist</h3>
+          <a routerLink="/dramas" class="view-all">Browse More Dramas</a>
+        </div>
+        
+        <div class="drama-grid" *ngIf="!isLoading && userWatchlist.length > 0">
+          <div class="drama-card" *ngFor="let drama of userWatchlist" (click)="navigateToDrama(drama.id)">
+            <div class="drama-poster">
+              <img [src]="drama.poster" [alt]="drama.title">
+              <div class="drama-overlay">
+                <div class="drama-rating">
+                  <span class="stars">★★★★★</span>
+                  <span class="rating-text">{{ formatRating(drama.averageRating) }}</span>
+                </div>
+                <div class="drama-status" [class]="getStatusClass(drama.status)">
+                  {{ getStatusText(drama.status) }}
+                </div>
+              </div>
+            </div>
+            <div class="drama-info">
+              <h4 class="drama-title">{{ drama.title }}</h4>
+              <p class="drama-english-title">{{ drama.englishTitle }}</p>
+              <p class="drama-genre">{{ getGenreText(drama.genre) }}</p>
+              <p class="drama-year">{{ drama.year }} • {{ drama.episodes }} Episodes</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="empty-state" *ngIf="!isLoading && userWatchlist.length === 0">
+          <h3>📺 Your watchlist is empty</h3>
+          <p>Start adding dramas to your watchlist to keep track of what you want to watch!</p>
+          <button (click)="navigateToDramas()" class="cta-button">🎬 Browse Dramas</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Profile Section -->
+    <div *ngIf="currentSection === 'profile'">
+      <section class="section">
+        <div class="profile-card">
+          <div class="profile-header">
+            <img [src]="currentUser?.avatar" [alt]="currentUser?.name" class="profile-avatar">
+            <div class="profile-info">
+              <h3>{{ currentUser?.name }}</h3>
+              <p>{{ currentUser?.email }}</p>
+              <span class="user-role">{{ currentUser?.role }}</span>
+            </div>
+          </div>
+          
+          <div class="profile-stats">
+            <div class="stat-item">
+              <span class="stat-number">{{ currentUser?.watchlist?.length || 0 }}</span>
+              <span class="stat-label">Watchlist</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">{{ currentUser?.reviews?.length || 0 }}</span>
+              <span class="stat-label">Reviews</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">{{ currentUser?.favoriteGenres?.length || 0 }}</span>
+              <span class="stat-label">Favorite Genres</span>
+            </div>
+          </div>
+
+          <div class="profile-sections">
+            <div class="profile-section">
+              <h4>🎭 Favorite Genres</h4>
+              <div class="genres-list" *ngIf="currentUser?.favoriteGenres && currentUser.favoriteGenres.length > 0">
+                <span class="genre-tag" *ngFor="let genre of currentUser.favoriteGenres">{{ genre }}</span>
+              </div>
+              <p *ngIf="!currentUser?.favoriteGenres || currentUser.favoriteGenres.length === 0">No favorite genres set yet.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h4>🎭 K-Drama Hub</h4>
+        <p>Your ultimate destination for Korean dramas</p>
+      </div>
+      <div class="footer-section">
+        <h4>Quick Links</h4>
+        <a routerLink="/dramas">All Dramas</a>
+        <a routerLink="/watchlist">My Watchlist</a>
+        <a routerLink="/profile">Profile</a>
+      </div>
+      <div class="footer-section">
+        <h4>Genres</h4>
+        <a href="#">Romance</a>
+        <a href="#">Thriller</a>
+        <a href="#">Comedy</a>
+        <a href="#">Historical</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2024 K-Drama Hub. All rights reserved.</p>
+    </div>
+  </footer>
+</div> 
