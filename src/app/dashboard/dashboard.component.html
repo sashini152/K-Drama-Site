@@ -193,46 +193,57 @@
       </section>
     </div>
 
-    <!-- Profile Section -->
-    <div *ngIf="currentSection === 'profile'">
-      <section class="section">
-        <div class="profile-card">
-          <div class="profile-header">
-            <img [src]="currentUser?.avatar" [alt]="currentUser?.name" class="profile-avatar">
-            <div class="profile-info">
-              <h3>{{ currentUser?.name }}</h3>
-              <p>{{ currentUser?.email }}</p>
-              <span class="user-role">{{ currentUser?.role }}</span>
+<!-- Profile Section -->
+<div *ngIf="currentSection === 'profile'">
+  <section class="section">
+    <div class="profile-card">
+      <!-- Profile Header -->
+      <div class="profile-header" *ngIf="currentUser as user">
+        <img [src]="user.avatar" [alt]="user.name" class="profile-avatar">
+        <div class="profile-info">
+          <h3>{{ user.name }}</h3>
+          <p>{{ user.email }}</p>
+          <span class="user-role">{{ user.role }}</span>
+        </div>
+      </div>
+
+      <!-- Profile Stats -->
+      <div class="profile-stats" *ngIf="currentUser as user">
+        <div class="stat-item">
+          <span class="stat-number">{{ user.watchlist?.length || 0 }}</span>
+          <span class="stat-label">Watchlist</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">{{ user.reviews?.length || 0 }}</span>
+          <span class="stat-label">Reviews</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">{{ user.favoriteGenres?.length || 0 }}</span>
+          <span class="stat-label">Favorite Genres</span>
+        </div>
+      </div>
+
+      <!-- Favorite Genres -->
+      <div class="profile-sections" *ngIf="currentUser as user">
+        <div class="profile-section">
+          <h4>🎭 Favorite Genres</h4>
+
+          <!-- Safely reference favoriteGenres -->
+          <div *ngIf="user.favoriteGenres as genres">
+            <div *ngIf="genres.length > 0" class="genres-list">
+              <span class="genre-tag" *ngFor="let genre of genres">{{ genre }}</span>
             </div>
-          </div>
-          
-          <div class="profile-stats">
-            <div class="stat-item">
-              <span class="stat-number">{{ currentUser?.watchlist?.length || 0 }}</span>
-              <span class="stat-label">Watchlist</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-number">{{ currentUser?.reviews?.length || 0 }}</span>
-              <span class="stat-label">Reviews</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-number">{{ currentUser?.favoriteGenres?.length || 0 }}</span>
-              <span class="stat-label">Favorite Genres</span>
-            </div>
+            <p *ngIf="genres.length === 0">No favorite genres set yet.</p>
           </div>
 
-          <div class="profile-sections">
-            <div class="profile-section">
-              <h4>🎭 Favorite Genres</h4>
-              <div class="genres-list" *ngIf="currentUser?.favoriteGenres && currentUser.favoriteGenres.length > 0">
-                <span class="genre-tag" *ngFor="let genre of currentUser.favoriteGenres">{{ genre }}</span>
-              </div>
-              <p *ngIf="!currentUser?.favoriteGenres || currentUser.favoriteGenres.length === 0">No favorite genres set yet.</p>
-            </div>
-          </div>
+          <!-- Fallback if favoriteGenres is null/undefined -->
+          <p *ngIf="!user.favoriteGenres">No favorite genres set yet.</p>
         </div>
-      </section>
+      </div>
     </div>
+  </section>
+</div>
+
   </main>
 
   <!-- Footer -->
